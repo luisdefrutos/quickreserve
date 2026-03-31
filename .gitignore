@@ -1,0 +1,28 @@
+# Dependencias
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# Builds compilados
+frontend/dist/
+backend/dist/
+
+# Base de datos SQLite (datos locales, no van al repo)
+backend/quickreserve.sqlite
+backend/quickreserve.sqlite-journal
+
+# Angular cache
+frontend/.angular/
+
+# Variables de entorno (nunca al repo)
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db

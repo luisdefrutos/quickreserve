@@ -1,0 +1,24 @@
+<mat-toolbar color="primary">
+  <span routerLink="/restaurants" style="cursor:pointer;font-weight:700;">🍽️ QuickReserve</span>
+  <span style="flex:1"></span>
+  <a mat-button routerLink="/restaurants" routerLinkActive="active-link">Restaurantes</a>
+  @if (auth.isLoggedIn()) {
+    @if (auth.isClient()) {
+      <a mat-button routerLink="/my-reservations">Mis Reservas</a>
+    }
+    @if (auth.isRestaurant()) {
+      <a mat-button routerLink="/dashboard">Dashboard</a>
+    }
+    <button mat-button (click)="auth.logout()">Cerrar sesión ({{ auth.currentUser()?.name }})</button>
+  } @else {
+    <a mat-button routerLink="/login">Entrar</a>
+    <a mat-button routerLink="/register">Registrarse</a>
+  }
+</mat-toolbar>
+
+<main style="padding: 24px; max-width: 1200px; margin: 0 auto;">
+  <router-outlet />
+</main>
+
+<app-notification />
+
