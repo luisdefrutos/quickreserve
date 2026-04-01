@@ -622,3 +622,72 @@ Remove-Item C:\ProyectosRepositorio\quickreserve\backend\quickreserve.sqlite
 cd C:\ProyectosRepositorio\quickreserve
 .\test-api.ps1
 ```
+
+---
+
+## 13. Trabajo en equipo con agentes de IA (Copilot / Kiro)
+
+### El problema
+
+El agente de IA trabaja sobre los archivos que tiene en disco en ese momento.
+**No tiene conciencia de Git, ni de lo que otros desarrolladores o agentes están haciendo en paralelo.**
+
+Si dos personas usan el agente sobre la misma rama al mismo tiempo y ambas tocan el mismo archivo, el resultado es un conflicto de merge garantizado — igual que sin agente, pero más frecuente porque el agente tiende a modificar más archivos de los estrictamente necesarios.
+
+### La solución: el desarrollador gestiona las ramas, el agente trabaja dentro de ellas
+
+El agente no reemplaza el flujo de Git — trabaja dentro de él. El desarrollador es responsable de:
+
+```
+1. Crear la rama ANTES de pedirle nada al agente
+   git checkout -b feature/notificaciones-email
+
+2. Decirle al agente exactamente qué tarea implementar
+   "Implementa REQ-11 del spec. Solo toca el módulo de reservas."
+
+3. Revisar los cambios antes de hacer commit
+   git diff
+
+4. Hacer commit y abrir Pull Request
+   git add .
+   git commit -m "feat: REQ-11 email de confirmación"
+   git push origin feature/notificaciones-email
+
+5. Otro desarrollador revisa el PR antes de mergear a master
+```
+
+### Cómo repartir el trabajo entre varios desarrolladores con agente
+
+La forma más segura es repartir las tareas del archivo `tasks.md` de Kiro, una tarea por rama:
+
+| Desarrollador | Rama | Tarea del spec |
+|---|---|---|
+| Dev A | `feature/email-confirmacion` | Tarea 1.x — módulo de email |
+| Dev B | `feature/busqueda-avanzada` | Tarea 1.x — filtros de búsqueda |
+| Dev C | `feature/panel-admin` | Tarea 2.x — componente dashboard |
+
+Como cada tarea del spec está acotada a archivos concretos, los conflictos se minimizan.
+
+### Reglas prácticas
+
+| Regla | Por qué |
+|---|---|
+| Cada dev trabaja en su propia rama | Evita conflictos en disco entre agentes |
+| El agente nunca hace `git push` por sí solo | El humano revisa siempre antes |
+| Revisar `git diff` antes de cada commit | El agente puede tocar más archivos de los esperados |
+| Una tarea del spec = un PR | Commits pequeños, fáciles de revisar y revertir |
+| Hacer `git pull` antes de pedirle algo al agente | El agente trabaja sobre código actualizado |
+
+### Con Kiro específicamente
+
+Kiro tiene ventaja aquí: como trabaja desde `tasks.md`, cada tarea referencia archivos concretos.
+Si el equipo se asigna tareas distintas del spec, es muy difícil que dos agentes toquen el mismo archivo.
+
+```
+# Flujo recomendado con Kiro en equipo:
+1. Tech lead actualiza tasks.md asignando cada tarea a un dev
+2. Cada dev abre Kiro en su rama y le pide ejecutar "su" tarea
+3. Kiro genera el código acotado al spec de esa tarea
+4. Dev revisa, commitea y abre PR
+5. Tech lead mergea a master y actualiza tasks.md marcando la tarea como completada
+```
